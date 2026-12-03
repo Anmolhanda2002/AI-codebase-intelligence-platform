@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens (RGB triplets so Tailwind opacity modifiers work). */
+:root {
+  --bg: 248 250 252;
+  --sidebar: 255 255 255;
+  --card: 255 255 255;
+  --elevated: 241 245 249;
+  --border: 226 232 240;
+  --fg: 15 23 42;
+  --muted: 100 116 139;
+  --primary: 99 102 241;
+  --secondary: 139 92 246;
+  --accent: 8 145 178;
+  --success: 22 163 74;
+  --warning: 217 119 6;
+  --danger: 220 38 38;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: 8 11 18;          /* #080B12 */
+  --sidebar: 13 17 27;    /* #0D111B */
+  --card: 17 24 39;       /* #111827 */
+  --elevated: 21 30 45;   /* #151E2D */
+  --border: 38 50 68;     /* #263244 */
+  --fg: 248 250 252;      /* #F8FAFC */
+  --muted: 148 163 184;   /* #94A3B8 */
+  --primary: 99 102 241;  /* #6366F1 */
+  --secondary: 139 92 246;/* #8B5CF6 */
+  --accent: 34 211 238;   /* #22D3EE */
+  --success: 34 197 94;   /* #22C55E */
+  --warning: 245 158 11;  /* #F59E0B */
+  --danger: 239 68 68;    /* #EF4444 */
+  color-scheme: dark;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html, body { @apply h-full; }
+  body {
+    @apply bg-bg text-fg antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection { background: rgb(var(--primary) / 0.35); }
+  :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--border)); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+}
+
+@layer components {
+  .surface { @apply rounded-lg border bg-card shadow-card; }
+  .text-gradient {
+    background: linear-gradient(90deg, rgb(var(--primary)), rgb(var(--secondary)) 60%, rgb(var(--accent)));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .bg-grid {
+    background-image: linear-gradient(rgb(var(--border) / 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--border) / 0.35) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .prose-cm { @apply text-sm leading-relaxed; }
+  .prose-cm h1 { @apply mb-3 mt-5 text-xl font-semibold; }
+  .prose-cm h2 { @apply mb-2 mt-5 text-lg font-semibold; }
+  .prose-cm h3 { @apply mb-2 mt-4 text-base font-semibold; }
+  .prose-cm p { @apply my-2; }
+  .prose-cm ul { @apply my-2 list-disc pl-5; }
+  .prose-cm ol { @apply my-2 list-decimal pl-5; }
+  .prose-cm li { @apply my-0.5; }
+  .prose-cm a { @apply text-primary underline-offset-2 hover:underline; }
+  .prose-cm blockquote { @apply my-3 border-l-2 border-warning/60 pl-3 text-muted; }
+  .prose-cm table { @apply my-3 w-full border-collapse text-xs; }
+  .prose-cm th { @apply border bg-elevated px-2 py-1.5 text-left font-medium; }
+  .prose-cm td { @apply border px-2 py-1.5 align-top; }
+  .prose-cm :not(pre) > code { @apply rounded bg-elevated px-1 py-0.5 font-mono text-[0.85em] text-accent; }
+}

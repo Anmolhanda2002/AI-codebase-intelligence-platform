@@ -1,0 +1,21 @@
+{
+  "description": "Retrieval evaluation set over fixtures/sample-repo. relevant = files that must appear in the top-k results.",
+  "k": 5,
+  "cases": [
+    {"id": "auth-flow", "query": "How does user authentication work?", "relevant": ["server/src/middleware/auth.js"]},
+    {"id": "load-model", "query": "Where is the Load schema defined and what fields does it have?", "relevant": ["server/src/models/Load.js"]},
+    {"id": "create-load-flow", "query": "Explain the complete flow of the createLoad API", "relevant": ["server/src/controllers/loadController.js", "server/src/services/loadService.js"]},
+    {"id": "status-update", "query": "How is a load status updated?", "relevant": ["server/src/services/loadService.js", "server/src/controllers/loadController.js"]},
+    {"id": "routes", "query": "Which routes are registered for loads and which middleware protects them?", "relevant": ["server/src/routes/loads.js"]},
+    {"id": "frontend-fetch", "query": "How does the frontend fetch loads from the API?", "relevant": ["client/src/api/loads.ts"]},
+    {"id": "board-component", "query": "LoadBoard component polling and rendering", "relevant": ["client/src/components/LoadBoard.tsx"]},
+    {"id": "carrier", "query": "carrier lookup for each load", "relevant": ["server/src/services/loadService.js"]},
+    {"id": "report-files", "query": "reading report files from disk", "relevant": ["server/src/utils/files.js"]},
+    {"id": "password-hash", "query": "password hashing function", "relevant": ["server/src/utils/files.js"]},
+    {"id": "app-setup", "query": "express app setup cors and router mounting", "relevant": ["server/src/app.js"]},
+    {"id": "customer-email", "query": "find loads by customer email", "relevant": ["server/src/services/loadService.js"]}
+  ],
+  "hallucination_cases": [
+    {"id": "nonexistent-payments", "query": "How does the Stripe payment webhook verify signatures?", "must_not_cite": ["stripe", "webhook", "payment"]}
+  ]
+}

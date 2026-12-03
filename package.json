@@ -1,0 +1,15 @@
+{
+  "name": "codemind-ai",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/web", "apps/api", "packages/*"],
+  "scripts": {
+    "dev:api": "npm run dev -w @codemind/api",
+    "dev:web": "npm run dev -w @codemind/web",
+    "build": "npm run build -w @codemind/shared-types && npm run build -w @codemind/api && npm run build -w @codemind/web",
+    "test": "npm run test -w @codemind/api && npm run test -w @codemind/web",
+    "typecheck": "npm run typecheck -w @codemind/api && npm run typecheck -w @codemind/web",
+    "e2e": "npm run e2e -w @codemind/web"
+  },
+  "engines": { "node": ">=20" }
+}
