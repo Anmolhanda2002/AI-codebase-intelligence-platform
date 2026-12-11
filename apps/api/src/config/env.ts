@@ -46,7 +46,7 @@ const schema = z
     SMTP_PORT: z.coerce.number().default(587),
     SMTP_USER: z.string().optional().default(''),
     SMTP_PASSWORD: z.string().optional().default(''),
-    EMAIL_FROM: z.string().default('CodeMind AI <no-reply@example.com>'),
+    EMAIL_FROM: z.string().default('CodeMind Team <no-reply@example.com>'),
     MAX_UPLOAD_MB: z.coerce.number().positive().default(50),
     MAX_REPO_FILES: z.coerce.number().positive().default(5000),
     MAX_FILE_KB: z.coerce.number().positive().default(512),
@@ -105,7 +105,8 @@ export const env = {
   jwtRefreshSecret: devSecret(raw.JWT_REFRESH_SECRET, 'jwt-refresh'),
   encryptionKey,
   githubConfigured: Boolean(raw.GITHUB_CLIENT_ID && raw.GITHUB_CLIENT_SECRET),
-  smtpConfigured: Boolean(raw.SMTP_HOST),
+  // A host with a username but no password is treated as unconfigured (development falls back to logged previews).
+  smtpConfigured: Boolean(raw.SMTP_HOST && (!raw.SMTP_USER || raw.SMTP_PASSWORD)),
 };
 
 export type Env = typeof env;

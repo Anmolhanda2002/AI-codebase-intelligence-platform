@@ -4,6 +4,7 @@ import request from 'supertest';
 import yazl from 'yazl';
 import { createApp } from '../src/app';
 import { jobQueue } from '../src/jobs/queue';
+import { testOutbox } from '../src/services/email';
 
 export const app = createApp();
 export const FIXTURE = path.resolve(__dirname, '../../../fixtures/sample-repo');
@@ -41,12 +42,22 @@ export class Client {
   }
 }
 
+/** The most recent sign-up code emailed to this address (from the test outbox). */
+export function signupCode(email: string): string {
+  const mail = [...testOutbox].reverse().find((m) => m.to === email.toLowerCase() && m.subject.includes('verification code'));
+  const code = mail?.text.match(/\b(\d{6})\b/)?.[1];
+  if (!code) throw new Error(`no sign-up code was emailed to ${email}`);
+  return code;
+}
+
 export async function signup(overrides: Partial<{ name: string; email: string; password: string }> = {}) {
   const c = new Client();
   const email = overrides.email ?? `user${Date.now()}${counter++}@example.com`;
   const password = overrides.password ?? 'Str0ngPassw0rd!';
-  const res = await c.post('/api/v1/auth/register', { name: overrides.name ?? 'Test User', email, password });
-  if (res.status !== 201) throw new Error(`signup failed: ${res.status} ${JSON.stringify(res.body)}`);
+  const start = await c.post('/api/v1/auth/register', { name: overrides.name ?? 'Test User', email, password });
+  if (start.status !== 202) throw new Error(`signup failed: ${start.status} ${JSON.stringify(start.body)}`);
+  const res = await c.post('/api/v1/auth/register/verify', { email, code: signupCode(email) });
+  if (res.status !== 201) throw new Error(`signup verification failed: ${res.status} ${JSON.stringify(res.body)}`);
   const me = await c.get('/api/v1/auth/me');
   return { client: c, email, password, user: res.body.data.user, orgId: me.body.data.organizations[0].id as string };
 }

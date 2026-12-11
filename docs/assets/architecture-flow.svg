@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 610" width="1220" height="610" role="img" aria-label="CodeMind AI architecture and request flow">
+  <defs><style>.t{font-family:'Segoe UI',Inter,Helvetica,Arial,sans-serif}.fade{animation:fadein 1s ease-out .2s backwards}@keyframes fadein{from{opacity:0}to{opacity:1}}</style>
+  <pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#fff" stroke-opacity=".04"/></pattern></defs>
+  <rect width="1220" height="610" rx="18" fill="#0b0d1a"/><rect width="1220" height="610" rx="18" fill="url(#g)"/>
+  <text x="40" y="52" class="t" font-size="22" font-weight="700" fill="#fff">How a repository becomes answers</text>
+  <text x="40" y="76" class="t" font-size="13" fill="#94a3b8">Three services · animated request flow</text>
+  <path id="webApi" d="M270,250 H480" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="apiWeb" d="M480,290 H270" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="apiEng" d="M740,250 H930" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="engApi" d="M930,290 H740" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="ghApi" d="M610,118 V200" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="engLlm" d="M1030,200 V118" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="llmEng" d="M1090,118 V200" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="apiMongo" d="M560,320 C560,385 405,375 405,440" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="apiRedis" d="M600,320 C600,380 585,380 585,440" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="apiStore" d="M660,320 C660,385 770,375 770,440" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="engQd" d="M1000,320 C1000,385 950,375 950,440" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="engFts" d="M1110,320 C1110,385 1110,375 1110,440" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path id="apiBox" d="M480,305 C360,305 160,360 160,440" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="375" y="240" text-anchor="middle" class="t" font-size="11" fill="#64748b">REST /api/v1</text>
+  <text x="375" y="308" text-anchor="middle" class="t" font-size="11" fill="#64748b">Socket.IO</text>
+  <text x="835" y="240" text-anchor="middle" class="t" font-size="11" fill="#64748b">service token</text>
+  <text x="835" y="308" text-anchor="middle" class="t" font-size="11" fill="#64748b">JSON / SSE</text>
+  <text x="625" y="165" text-anchor="start" class="t" font-size="11" fill="#64748b">OAuth · zipball · webhooks</text>
+  <text x="1012" y="165" text-anchor="end" class="t" font-size="11" fill="#64748b">prompt</text>
+  <text x="1102" y="165" text-anchor="start" class="t" font-size="11" fill="#64748b">answer</text>
+  
+  <g class="fade"><rect x="40" y="200" width="230" height="120" rx="14" fill="#11142a" stroke="#818cf8" stroke-width="1.6"/>
+  <rect x="40" y="200" width="230" height="5" rx="2.5" fill="#818cf8"/>
+  <text x="155" y="248" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">Web</text>
+  <text x="155" y="270" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">Next.js 15 · React 19</text><text x="155" y="287" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">TanStack Query · Monaco</text><text x="155" y="304" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">:3000</text></g>
+  
+  <g class="fade"><rect x="480" y="200" width="260" height="120" rx="14" fill="#11142a" stroke="#22d3ee" stroke-width="1.6"/>
+  <rect x="480" y="200" width="260" height="5" rx="2.5" fill="#22d3ee"/>
+  <text x="610" y="248" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">API</text>
+  <text x="610" y="270" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">Express · Mongoose · BullMQ</text><text x="610" y="287" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">auth · RBAC · audit · Socket.IO</text><text x="610" y="304" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">:4000</text></g>
+  
+  <g class="fade"><rect x="930" y="200" width="250" height="120" rx="14" fill="#11142a" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="930" y="200" width="250" height="5" rx="2.5" fill="#a78bfa"/>
+  <text x="1055" y="248" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">AI engine</text>
+  <text x="1055" y="270" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">FastAPI · LangGraph agents</text><text x="1055" y="287" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">Tree-sitter · NetworkX graph</text><text x="1055" y="304" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">:8000</text></g>
+  
+  <g class="fade"><rect x="480" y="48" width="260" height="70" rx="14" fill="#11142a" stroke="#e2e8f0" stroke-width="1.6"/>
+  <rect x="480" y="48" width="260" height="5" rx="2.5" fill="#e2e8f0"/>
+  <text x="610" y="83" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">GitHub</text>
+  <text x="610" y="105" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">OAuth app · REST · webhooks</text></g>
+  
+  <g class="fade"><rect x="930" y="48" width="250" height="70" rx="14" fill="#11142a" stroke="#c084fc" stroke-width="1.6"/>
+  <rect x="930" y="48" width="250" height="5" rx="2.5" fill="#c084fc"/>
+  <text x="1055" y="83" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">LLM provider</text>
+  <text x="1055" y="105" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">Anthropic · OpenAI · Gemini</text></g>
+  
+  <g class="fade"><rect x="60" y="440" width="200" height="80" rx="14" fill="#11142a" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="60" y="440" width="200" height="5" rx="2.5" fill="#94a3b8"/>
+  <text x="160" y="480" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">Docker sandbox</text>
+  <text x="160" y="502" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">runs generated tests</text></g>
+  
+  <g class="fade"><rect x="330" y="440" width="150" height="80" rx="14" fill="#11142a" stroke="#4ade80" stroke-width="1.6"/>
+  <rect x="330" y="440" width="150" height="5" rx="2.5" fill="#4ade80"/>
+  <text x="405" y="480" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">MongoDB</text>
+  <text x="405" y="502" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">users · repos · findings</text></g>
+  
+  <g class="fade"><rect x="500" y="440" width="170" height="80" rx="14" fill="#11142a" stroke="#f87171" stroke-width="1.6"/>
+  <rect x="500" y="440" width="170" height="5" rx="2.5" fill="#f87171"/>
+  <text x="585" y="480" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">Redis</text>
+  <text x="585" y="502" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">BullMQ job queue</text></g>
+  
+  <g class="fade"><rect x="690" y="440" width="160" height="80" rx="14" fill="#11142a" stroke="#f472b6" stroke-width="1.6"/>
+  <rect x="690" y="440" width="160" height="5" rx="2.5" fill="#f472b6"/>
+  <text x="770" y="480" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">Storage</text>
+  <text x="770" y="502" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">local disk / S3 · MinIO</text></g>
+  
+  <g class="fade"><rect x="880" y="440" width="140" height="80" rx="14" fill="#11142a" stroke="#f472b6" stroke-width="1.6"/>
+  <rect x="880" y="440" width="140" height="5" rx="2.5" fill="#f472b6"/>
+  <text x="950" y="480" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">Qdrant</text>
+  <text x="950" y="502" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">vector search</text></g>
+  
+  <g class="fade"><rect x="1040" y="440" width="140" height="80" rx="14" fill="#11142a" stroke="#fbbf24" stroke-width="1.6"/>
+  <rect x="1040" y="440" width="140" height="5" rx="2.5" fill="#fbbf24"/>
+  <text x="1110" y="480" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#f1f5f9">SQLite FTS5</text>
+  <text x="1110" y="502" text-anchor="middle" class="t" font-size="12" fill="#94a3b8">keyword index</text></g>
+  <circle r="6" fill="#e2e8f0" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.0000;0.1000;1" calcMode="linear"><mpath href="#ghApi"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0000;0.1000"/></circle>
+  <circle r="6" fill="#f472b6" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.1000;0.2000;1" calcMode="linear"><mpath href="#apiStore"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1000;0.2000"/></circle>
+  <circle r="6" fill="#4ade80" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.1000;0.2000;1" calcMode="linear"><mpath href="#apiMongo"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1000;0.2000"/></circle>
+  <circle r="6" fill="#f87171" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.2000;0.3000;1" calcMode="linear"><mpath href="#apiRedis"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2000;0.3000"/></circle>
+  <circle r="6" fill="#a78bfa" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.3000;0.4000;1" calcMode="linear"><mpath href="#apiEng"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3000;0.4000"/></circle>
+  <circle r="6" fill="#22d3ee" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.3000;0.4000;1" calcMode="linear"><mpath href="#apiWeb"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3000;0.4000"/></circle>
+  <circle r="6" fill="#f472b6" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.4000;0.5000;1" calcMode="linear"><mpath href="#engQd"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4000;0.5000"/></circle>
+  <circle r="6" fill="#fbbf24" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.4000;0.5000;1" calcMode="linear"><mpath href="#engFts"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4000;0.5000"/></circle>
+  <circle r="6" fill="#818cf8" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.5000;0.6000;1" calcMode="linear"><mpath href="#webApi"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5000;0.6000"/></circle>
+  <circle r="6" fill="#a78bfa" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.6000;0.7000;1" calcMode="linear"><mpath href="#apiEng"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6000;0.7000"/></circle>
+  <circle r="6" fill="#f472b6" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.7000;0.8000;1" calcMode="linear"><mpath href="#engQd"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7000;0.8000"/></circle>
+  <circle r="6" fill="#fbbf24" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.7000;0.8000;1" calcMode="linear"><mpath href="#engFts"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7000;0.8000"/></circle>
+  <circle r="6" fill="#c084fc" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.7000;0.8000;1" calcMode="linear"><mpath href="#engLlm"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7000;0.8000"/></circle>
+  <circle r="6" fill="#c084fc" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.8000;0.9000;1" calcMode="linear"><mpath href="#llmEng"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.8000;0.9000"/></circle>
+  <circle r="6" fill="#a78bfa" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.8000;0.9000;1" calcMode="linear"><mpath href="#engApi"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.8000;0.9000"/></circle>
+  <circle r="6" fill="#22d3ee" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.9000;1.0000;1" calcMode="linear"><mpath href="#apiWeb"/></animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.9000;1.0000"/></circle>
+  <rect x="140" y="556" width="940" height="38" rx="10" fill="#151935" stroke="#312e81"/>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="1">1 · Import from GitHub (OAuth, encrypted token) or upload a ZIP<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="1;0" keyTimes="0;0.1000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">2 · Archive stored (local / S3), repository + index record saved<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1000;0.2000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">3 · Indexing job queued on BullMQ (in-process queue in dev)<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2000;0.3000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">4 · Worker calls the AI engine; Socket.IO streams stage progress<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3000;0.4000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">5 · Tree-sitter chunks → embeddings in Qdrant + keywords in SQLite FTS5<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4000;0.5000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">6 · User asks a question (REST + CSRF, httpOnly JWT cookies)<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5000;0.6000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">7 · API forwards it with the service token, scoped to repo + branch<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6000;0.7000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">8 · Hybrid retrieval + rerank → grounded prompt to the LLM<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7000;0.8000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">9 · Answer validated: made-up citations are flagged<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.8000;0.9000"/></text>
+  <text x="610" y="580" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#e0e7ff" opacity="0">10 · Answer with file + line citations rendered in the browser<animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.9000;1.0000"/></text>
+</svg>

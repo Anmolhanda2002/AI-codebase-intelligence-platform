@@ -26,12 +26,25 @@ const loginSchema = z.object({ email: z.string().trim().email(), password: z.str
 
 const router = Router();
 
+const emailOnly = z.object({ email: z.string().trim().email().max(254) });
+const verifySchema = emailOnly.extend({ code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from the email') });
+
+// Step 1: emails a one-time code. Nothing is created until the code is verified.
 router.post('/register', authLimiter, validate({ body: registerSchema }), asyncHandler(async (req, res) => {
   const { name, email, password } = req.validated!.body;
-  const user = await svc.registerUser(name, email, password);
+  ok(res, { pending: true, ...(await svc.startRegistration(name, email, password)) }, 202);
+}));
+
+// Step 2: verifies the code, then creates the account and signs the user in.
+router.post('/register/verify', authLimiter, validate({ body: verifySchema }), asyncHandler(async (req, res) => {
+  const user = await svc.completeRegistration(req.validated!.body.email, req.validated!.body.code);
   await svc.startSession(req, res, String(user._id));
   await audit(req, 'auth.register', { userId: String(user._id), organizationId: user.defaultOrganizationId, resourceType: 'user', resourceId: user._id });
   ok(res, { user }, 201);
+}));
+
+router.post('/register/resend', strictAuthLimiter, validate({ body: emailOnly }), asyncHandler(async (req, res) => {
+  ok(res, { pending: true, ...(await svc.resendRegistrationCode(req.validated!.body.email)) });
 }));
 
 router.post('/login', authLimiter, validate({ body: loginSchema }), asyncHandler(async (req, res) => {

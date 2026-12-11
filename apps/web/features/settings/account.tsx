@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/form';
+import { Field, Input, PasswordInput } from '@/components/ui/form';
 import { Badge, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Skeleton } from '@/components/ui/primitives';
 import { useMe } from '@/hooks/queries';
 import { api, errorMessage } from '@/lib/api';
@@ -95,13 +95,13 @@ export function SecuritySection() {
         <CardHeader title="Change password" description="Changing your password signs out all other sessions." />
         <form className="grid gap-4 p-4 sm:max-w-md" onSubmit={form.handleSubmit((v) => change.mutate(v))}>
           <Field label="Current password" htmlFor="currentPassword" error={err.currentPassword?.message} hint="Leave blank if you signed up with GitHub and never set a password.">
-            <Input id="currentPassword" type="password" autoComplete="current-password" {...form.register('currentPassword')} />
+            <PasswordInput id="currentPassword" autoComplete="current-password" {...form.register('currentPassword')} />
           </Field>
           <Field label="New password" htmlFor="newPassword" error={err.newPassword?.message} hint="At least 10 characters with upper- and lowercase letters and a number.">
-            <Input id="newPassword" type="password" autoComplete="new-password" {...form.register('newPassword')} />
+            <PasswordInput id="newPassword" autoComplete="new-password" {...form.register('newPassword')} />
           </Field>
           <Field label="Confirm new password" htmlFor="confirm" error={err.confirm?.message}>
-            <Input id="confirm" type="password" autoComplete="new-password" {...form.register('confirm')} />
+            <PasswordInput id="confirm" autoComplete="new-password" {...form.register('confirm')} />
           </Field>
           <div><Button type="submit" size="sm" loading={change.isPending}>Update password</Button></div>
         </form>

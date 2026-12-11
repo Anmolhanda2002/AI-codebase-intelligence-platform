@@ -84,7 +84,7 @@ run('api', tsx, ['src/index.ts'], {
   shell: process.platform === 'win32',
   env: { ...process.env, NODE_ENV: 'development', PORT: String(PORTS.api), MONGODB_URI: `${mongo.getUri()}codemind_e2e`, REDIS_URL: '',
     AI_ENGINE_URL: `http://127.0.0.1:${PORTS.engine}`, AI_ENGINE_SERVICE_TOKEN: TOKEN, WEB_URL: `http://localhost:${PORTS.web}`, API_URL: `http://localhost:${PORTS.api}`,
-    WORKSPACE_DIR: path.join(tmp, 'workspaces'), STORAGE_LOCAL_DIR: path.join(tmp, 'storage'), LOG_LEVEL: 'warn', GITHUB_CLIENT_ID: '', GITHUB_CLIENT_SECRET: '' },
+    WORKSPACE_DIR: path.join(tmp, 'workspaces'), STORAGE_LOCAL_DIR: path.join(tmp, 'storage'), LOG_LEVEL: 'warn', GITHUB_CLIENT_ID: '', GITHUB_CLIENT_SECRET: '', SMTP_HOST: '' },
 });
 await waitFor(`http://127.0.0.1:${PORTS.api}/health/live`, 'API');
 

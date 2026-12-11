@@ -78,4 +78,38 @@ describe('auth forms', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(screen.getByText('Include an uppercase letter')).toBeInTheDocument());
   });
+
+  it('shows and hides the password with the eye button', async () => {
+    wrap(<RegisterPage />);
+    const input = screen.getByLabelText('Password');
+    expect(input).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input).toHaveAttribute('type', 'text');
+    await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(input).toHaveAttribute('type', 'password');
+  });
+
+  it('asks for the emailed code after sign-up and verifies it before the account exists', async () => {
+    const json = (body: unknown, status = 200) => new Response(JSON.stringify({ success: true, data: body }), { status });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(json({ pending: true, email: 'ada@example.com', codeLength: 6, expiresInSeconds: 600, resendInSeconds: 60 }, 202))
+      .mockResolvedValueOnce(json({ user: { _id: 'u1', name: 'Ada', email: 'ada@example.com', emailVerified: true } }, 201));
+    wrap(<RegisterPage />);
+    await userEvent.type(screen.getByLabelText('Full name'), 'Ada');
+    await userEvent.type(screen.getByLabelText('Work email'), 'ada@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'Str0ngPassw0rd');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
+    expect(screen.getByText('ada@example.com')).toBeInTheDocument();
+    expect(screen.getByText(/Resend in 60s/)).toBeInTheDocument();
+
+    const first = screen.getByLabelText('Digit 1 of 6');
+    first.focus();
+    await userEvent.paste('482913');
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(2));
+    const [url, init] = fetchSpy.mock.calls[1];
+    expect(url).toBe('/api/v1/auth/register/verify');
+    expect(JSON.parse(String((init as RequestInit).body))).toEqual({ email: 'ada@example.com', code: '482913' });
+  });
 });

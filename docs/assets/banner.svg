@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="CodeMind AI: codebase intelligence platform">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0d1a"/><stop offset="0.55" stop-color="#14123a"/><stop offset="1" stop-color="#0a1f2b"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity="0"/><stop offset="0.5" stop-color="#22d3ee" stop-opacity="0.35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.045"/></pattern>
+    <clipPath id="codeClip"><rect x="760" y="56" width="460" height="228" rx="12"/></clipPath>
+    <style>
+      .t{font-family:'Segoe UI',Inter,Helvetica,Arial,sans-serif}
+      .m{font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px}
+      .fade{animation:fadein 1s ease-out .2s backwards}.f2{animation-delay:.6s}.f3{animation-delay:1s}
+      @keyframes fadein{from{opacity:0}to{opacity:1}}
+    </style>
+  </defs>
+  <rect width="1280" height="340" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="340" rx="18" fill="url(#grid)"/>
+  <circle cx="200" cy="40" r="180" fill="#6366f1" opacity="0.12"/><circle cx="1180" cy="320" r="200" fill="#06b6d4" opacity="0.1"/>
+
+  <!-- logo + title -->
+  <g class="fade">
+    <rect x="64" y="70" width="64" height="64" rx="16" fill="url(#brand)"/>
+    <path d="M96 84l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#fff"/><circle cx="112" cy="118" r="4" fill="#fff" opacity=".85"/>
+    <text x="148" y="117" class="t" font-size="46" font-weight="700" fill="#fff">CodeMind <tspan fill="url(#brand)">AI</tspan></text>
+  </g>
+  <text x="66" y="180" class="t fade f2" font-size="22" fill="#c7d2fe">A senior engineer that has read every line of your codebase.</text>
+  <g class="t fade f3" font-size="15" fill="#94a3b8">
+    <text x="66" y="222">Cited answers  ·  Bug, security &amp; performance scans  ·  Impact analysis</text>
+    <text x="66" y="248">Architecture graph  ·  Test &amp; doc generation  ·  Reviewable patches</text>
+  </g>
+  <g class="t fade f3" font-size="12" font-weight="600">
+    <rect x="66" y="272" width="88" height="26" rx="13" fill="#1e1b4b" stroke="#4f46e5"/><text x="110" y="289" text-anchor="middle" fill="#c7d2fe">Next.js 15</text>
+    <rect x="162" y="272" width="80" height="26" rx="13" fill="#0c2a33" stroke="#0891b2"/><text x="202" y="289" text-anchor="middle" fill="#a5f3fc">Express</text>
+    <rect x="250" y="272" width="84" height="26" rx="13" fill="#052e1c" stroke="#059669"/><text x="292" y="289" text-anchor="middle" fill="#a7f3d0">FastAPI</text>
+    <rect x="342" y="272" width="92" height="26" rx="13" fill="#2e1065" stroke="#7c3aed"/><text x="388" y="289" text-anchor="middle" fill="#ddd6fe">LangGraph</text>
+    <rect x="442" y="272" width="80" height="26" rx="13" fill="#3b0a24" stroke="#db2777"/><text x="482" y="289" text-anchor="middle" fill="#fbcfe8">Qdrant</text>
+  </g>
+
+  <!-- code window being scanned -->
+  <g>
+    <rect x="760" y="56" width="460" height="228" rx="12" fill="#0f1220" stroke="#2a2f4a"/>
+    <circle cx="782" cy="76" r="5" fill="#f87171"/><circle cx="800" cy="76" r="5" fill="#fbbf24"/><circle cx="818" cy="76" r="5" fill="#34d399"/>
+    <text x="842" y="80" class="m" fill="#64748b">server/src/controllers/loadController.js</text>
+    <g class="m" fill="#cbd5e1" xml:space="preserve">
+      <text x="780" y="116"><tspan fill="#475569">17  </tspan></text>
+      <text x="780" y="140"><tspan fill="#475569">18  </tspan><tspan fill="#c084fc">async function</tspan> <tspan fill="#67e8f9">searchLoads</tspan>(req, res) {</text>
+      <rect x="770" y="148" width="440" height="22" fill="#f59e0b" opacity="0.12"><animate attributeName="opacity" values="0.04;0.22;0.04" dur="2.4s" repeatCount="indefinite"/></rect>
+      <rect x="770" y="148" width="3" height="22" fill="#f59e0b"/>
+      <text x="780" y="164"><tspan fill="#475569">19  </tspan>  <tspan fill="#c084fc">const</tspan> loads = <tspan fill="#c084fc">await</tspan> Load.<tspan fill="#67e8f9">find</tspan>(req.body);</text>
+      <text x="780" y="188"><tspan fill="#475569">20  </tspan>  res.<tspan fill="#67e8f9">json</tspan>(loads);</text>
+      <text x="780" y="212"><tspan fill="#475569">21  </tspan>}</text>
+    </g>
+    <g clip-path="url(#codeClip)">
+      <rect x="760" y="56" width="460" height="40" fill="url(#scan)">
+        <animate attributeName="y" values="40;270;40" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+    <g class="t">
+      <rect x="780" y="232" width="252" height="34" rx="8" fill="#1c1917" stroke="#f59e0b"/>
+      <circle cx="796" cy="249" r="4" fill="#f97316"><animate attributeName="r" values="3;5;3" dur="1.6s" repeatCount="indefinite"/></circle>
+      <text x="808" y="254" font-size="13" font-weight="600" fill="#fed7aa">HIGH · NoSQL injection · CWE-943</text>
+      <rect x="1042" y="232" width="160" height="34" rx="8" fill="#052e1c" stroke="#10b981"/>
+      <text x="1122" y="254" text-anchor="middle" font-size="13" font-weight="600" fill="#a7f3d0">✓ cited · line 19</text>
+    </g>
+  </g>
+</svg>

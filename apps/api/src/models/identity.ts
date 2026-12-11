@@ -98,6 +98,28 @@ verificationTokenSchema.index({ tokenHash: 1 }, { unique: true });
 verificationTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 export const VerificationToken = model('VerificationToken', verificationTokenSchema);
 
+/**
+ * A sign-up waiting for its emailed one-time code. The real User (and workspace) is only created
+ * once the code is verified, so unverified sign-ups never become accounts.
+ */
+const pendingRegistrationSchema = new Schema(
+  {
+    email: { type: String, required: true, lowercase: true, trim: true },
+    name: { type: String, required: true, trim: true },
+    passwordHash: { type: String, required: true, select: false },
+    codeHash: { type: String, required: true, select: false },
+    attempts: { type: Number, default: 0 },
+    lastSentAt: { type: Date, required: true },
+    codeExpiresAt: { type: Date, required: true },
+    /** The whole pending sign-up is purged after this (TTL index). */
+    expiresAt: { type: Date, required: true },
+  },
+  { timestamps: true },
+);
+pendingRegistrationSchema.index({ email: 1 }, { unique: true });
+pendingRegistrationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+export const PendingRegistration = model('PendingRegistration', pendingRegistrationSchema);
+
 const githubInstallationSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { PendingRegistration, User } from '../src/models';
 import { testOutbox } from '../src/services/email';
-import { Client, signup } from './helpers';
+import { Client, signup, signupCode } from './helpers';
 
 const link = (to: string, kind: string) => {
   const mail = [...testOutbox].reverse().find((m) => m.to === to && m.text.includes(kind));
@@ -8,17 +9,84 @@ const link = (to: string, kind: string) => {
 };
 
 describe('authentication', () => {
-  it('registers, sets httpOnly cookies, and returns the user without secrets', async () => {
+  it('emails a code on sign-up and creates the account only after the code is verified', async () => {
     const c = new Client();
-    const res = await c.post('/api/v1/auth/register', { name: 'Ada', email: 'ada@example.com', password: 'Str0ngPassw0rd!' });
+    const start = await c.post('/api/v1/auth/register', { name: 'Ada Lovelace', email: 'Ada@Example.com', password: 'Str0ngPassw0rd!' });
+    expect(start.status).toBe(202);
+    expect(start.body.data).toMatchObject({ pending: true, email: 'ada@example.com', codeLength: 6 });
+    expect(([] as string[]).concat(start.headers['set-cookie'] ?? []).find((x) => x.startsWith('cm_at='))).toBeUndefined();
+    expect(await User.exists({ email: 'ada@example.com' })).toBeNull(); // no account yet
+
+    const mail = [...testOutbox].reverse().find((m) => m.to === 'ada@example.com')!;
+    expect(mail.subject).toMatch(/^\d{6} is your CodeMind AI verification code$/);
+    expect(mail.html).toContain('The CodeMind Team');
+    expect(mail.html).toContain('Hi Ada,');
+    const code = signupCode('ada@example.com');
+    expect(mail.html).toContain(code);
+
+    const res = await c.post('/api/v1/auth/register/verify', { email: 'ada@example.com', code });
     expect(res.status).toBe(201);
     expect(res.body.data.user.passwordHash).toBeUndefined();
+    expect(res.body.data.user.emailVerified).toBe(true);
+    expect(testOutbox.some((m) => m.to === 'ada@example.com' && m.subject.startsWith('Welcome to CodeMind AI'))).toBe(true);
+    // the code is single use
+    expect((await new Client().post('/api/v1/auth/register/verify', { email: 'ada@example.com', code })).status).toBe(404);
     const cookies = ([] as string[]).concat(res.headers['set-cookie']);
     expect(cookies.find((x) => x.startsWith('cm_at='))).toMatch(/HttpOnly/);
     expect(cookies.find((x) => x.startsWith('cm_rt='))).toMatch(/HttpOnly/);
     expect(cookies.find((x) => x.startsWith('cm_csrf='))).not.toMatch(/HttpOnly/);
     const me = await c.get('/api/v1/auth/me');
     expect(me.body.data.organizations[0].role).toBe('owner');
+  });
+
+  it('rejects wrong codes, limits attempts, and lets the user request a new code', async () => {
+    const email = `otp${Date.now()}@example.com`;
+    const c = new Client();
+    expect((await c.post('/api/v1/auth/register', { name: 'Otto', email, password: 'Str0ngPassw0rd!' })).status).toBe(202);
+    const real = signupCode(email);
+    const wrong = real === '000000' ? '111111' : '000000';
+
+    const bad = await c.post('/api/v1/auth/register/verify', { email, code: wrong });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe('OTP_INVALID');
+    expect(bad.body.error.message).toContain('4 attempts left');
+    expect((await c.post('/api/v1/auth/register/verify', { email, code: '12ab' })).status).toBe(400); // format
+
+    // resend is blocked during the cooldown
+    const early = await c.post('/api/v1/auth/register/resend', { email });
+    expect(early.status).toBe(429);
+    expect(early.body.error.code).toBe('OTP_COOLDOWN');
+
+    for (let i = 0; i < 4; i++) await c.post('/api/v1/auth/register/verify', { email, code: wrong });
+    const locked = await c.post('/api/v1/auth/register/verify', { email, code: real });
+    expect(locked.status).toBe(429);
+    expect(locked.body.error.code).toBe('OTP_LOCKED');
+    expect(await User.exists({ email })).toBeNull();
+
+    // after the cooldown a new code works and the old one does not
+    await PendingRegistration.updateOne({ email }, { lastSentAt: new Date(Date.now() - 120_000) });
+    expect((await c.post('/api/v1/auth/register/resend', { email })).status).toBe(200);
+    const fresh = signupCode(email);
+    if (fresh !== real) expect((await c.post('/api/v1/auth/register/verify', { email, code: real })).status).toBe(400);
+    expect((await c.post('/api/v1/auth/register/verify', { email, code: fresh })).status).toBe(201);
+  });
+
+  it('rejects expired codes', async () => {
+    const email = `exp${Date.now()}@example.com`;
+    const c = new Client();
+    await c.post('/api/v1/auth/register', { name: 'Exp', email, password: 'Str0ngPassw0rd!' });
+    await PendingRegistration.updateOne({ email }, { codeExpiresAt: new Date(Date.now() - 1000) });
+    const res = await c.post('/api/v1/auth/register/verify', { email, code: signupCode(email) });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('OTP_EXPIRED');
+  });
+
+  it('escapes user-supplied names in the email HTML', async () => {
+    const email = `xss${Date.now()}@example.com`;
+    await new Client().post('/api/v1/auth/register', { name: '<script>alert(1)</script>', email, password: 'Str0ngPassw0rd!' });
+    const mail = [...testOutbox].reverse().find((m) => m.to === email)!;
+    expect(mail.html).not.toContain('<script>');
+    expect(mail.html).toContain('&lt;script&gt;');
   });
 
   it('rejects weak passwords and duplicate emails', async () => {
@@ -78,8 +146,10 @@ describe('authentication', () => {
     expect((await client.get('/api/v1/auth/me')).status).toBe(401);
   });
 
-  it('verifies email via the emailed link', async () => {
+  it('verifies email via the emailed link (accounts that are not yet verified)', async () => {
     const { client, email } = await signup();
+    await User.updateOne({ email }, { emailVerified: false });
+    expect((await client.post('/api/v1/auth/resend-verification')).status).toBe(200);
     const token = link(email, 'verify-email');
     expect(token).toBeTruthy();
     expect((await new Client().post('/api/v1/auth/verify-email', { token })).status).toBe(200);

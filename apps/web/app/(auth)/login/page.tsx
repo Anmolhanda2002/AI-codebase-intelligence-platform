@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { api, errorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/form';
+import { Field, Input, PasswordInput } from '@/components/ui/form';
 
 const schema = z.object({ email: z.string().email('Enter a valid email'), password: z.string().min(1, 'Password is required') });
 const OAUTH_ERRORS: Record<string, string> = {
@@ -47,7 +47,7 @@ function LoginForm() {
           <Input id="email" type="email" autoComplete="email" {...form.register('email')} />
         </Field>
         <Field label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
-          <Input id="password" type="password" autoComplete="current-password" {...form.register('password')} />
+          <PasswordInput id="password" autoComplete="current-password" {...form.register('password')} />
         </Field>
         <div className="flex justify-end"><Link href="/forgot-password" className="text-xs text-primary hover:underline">Forgot password?</Link></div>
         <Button type="submit" className="w-full" loading={form.formState.isSubmitting}>Log in</Button>

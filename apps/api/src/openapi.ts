@@ -15,7 +15,9 @@ const q = (name: string, required = false) => ({ name, in: 'query', required, sc
 const p = (name: string) => ({ name, in: 'path', required: true, schema: s });
 
 const paths: Record<string, Record<string, Op>> = {
-  '/auth/register': { post: { summary: 'Create an account', tags: ['Auth'], requestBody: body({ name: s, email: s, password: s }, ['name', 'email', 'password']) } },
+  '/auth/register': { post: { summary: 'Start sign-up: emails a 6-digit code (202). No account is created yet.', tags: ['Auth'], requestBody: body({ name: s, email: s, password: s }, ['name', 'email', 'password']) } },
+  '/auth/register/verify': { post: { summary: 'Verify the emailed code, create the account and sign in (201)', tags: ['Auth'], requestBody: body({ email: s, code: s }, ['email', 'code']) } },
+  '/auth/register/resend': { post: { summary: 'Send a new sign-up code (60 s cooldown)', tags: ['Auth'], requestBody: body({ email: s }, ['email']) } },
   '/auth/login': { post: { summary: 'Log in (sets httpOnly session cookies)', tags: ['Auth'], requestBody: body({ email: s, password: s }, ['email', 'password']) } },
   '/auth/logout': { post: { summary: 'Log out and revoke the session', tags: ['Auth'] } },
   '/auth/refresh': { post: { summary: 'Rotate the refresh token', tags: ['Auth'] } },

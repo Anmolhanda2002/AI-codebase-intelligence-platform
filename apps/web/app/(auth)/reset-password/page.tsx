@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { api, errorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/form';
+import { Field, PasswordInput } from '@/components/ui/form';
 import { passwordRule } from '@/lib/validation';
 
 const schema = z.object({ password: passwordRule, confirm: z.string() }).refine((v) => v.password === v.confirm, { message: 'Passwords do not match', path: ['confirm'] });
@@ -34,8 +34,8 @@ function ResetForm() {
       <p className="mt-1.5 text-sm text-muted">All other sessions will be signed out.</p>
       {e.root && <div role="alert" className="mt-5 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{e.root.message}</div>}
       <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
-        <Field label="New password" htmlFor="password" error={e.password?.message}><Input id="password" type="password" autoComplete="new-password" {...form.register('password')} /></Field>
-        <Field label="Confirm password" htmlFor="confirm" error={e.confirm?.message}><Input id="confirm" type="password" autoComplete="new-password" {...form.register('confirm')} /></Field>
+        <Field label="New password" htmlFor="password" error={e.password?.message}><PasswordInput id="password" autoComplete="new-password" {...form.register('password')} /></Field>
+        <Field label="Confirm password" htmlFor="confirm" error={e.confirm?.message}><PasswordInput id="confirm" autoComplete="new-password" {...form.register('confirm')} /></Field>
         <Button type="submit" className="w-full" loading={form.formState.isSubmitting}>Update password</Button>
       </form>
     </>

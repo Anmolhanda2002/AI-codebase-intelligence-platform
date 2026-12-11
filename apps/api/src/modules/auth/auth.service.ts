@@ -1,10 +1,13 @@
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import { env } from '../../config/env';
+import { logger } from '../../config/logger';
 import { ACCESS_COOKIE, CSRF_COOKIE, REFRESH_COOKIE, signAccessToken } from '../../middleware/auth';
-import { Organization, Session, User, VerificationToken, type UserDoc } from '../../models';
+import { Organization, PendingRegistration, Session, User, VerificationToken, type UserDoc } from '../../models';
 import { sendEmail } from '../../services/email';
-import { randomToken, sha256 } from '../../utils/crypto';
+import { resetPasswordEmail, signupCodeEmail, verifyLinkEmail, welcomeEmail } from '../../services/emailTemplates';
+import { randomToken, safeEqual, sha256 } from '../../utils/crypto';
 import { AppError, unauthorized } from '../../utils/errors';
 
 const REFRESH_TTL_MS = 30 * 24 * 3600_000;
@@ -91,11 +94,103 @@ export async function createPersonalOrganization(user: UserDoc) {
   return org;
 }
 
-export async function registerUser(name: string, email: string, password: string) {
-  if (await User.exists({ email: email.toLowerCase() })) throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
-  const user = await User.create({ name, email, passwordHash: await hashPassword(password) });
+// ------------------------------------------------------------ sign-up with emailed one-time code
+
+export const OTP_LENGTH = 6;
+export const OTP_TTL_MS = 10 * 60_000;
+export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_RESEND_COOLDOWN_MS = 60_000;
+const PENDING_TTL_MS = 24 * 3600_000;
+
+const otpHash = (email: string, code: string) => sha256(`${email}:${code}:${env.jwtAccessSecret}`);
+const generateOtp = () => String(crypto.randomInt(0, 10 ** OTP_LENGTH)).padStart(OTP_LENGTH, '0');
+
+function retryAfterSeconds(lastSentAt: Date): number {
+  return Math.max(0, Math.ceil((lastSentAt.getTime() + OTP_RESEND_COOLDOWN_MS - Date.now()) / 1000));
+}
+
+function pendingSummary(email: string, lastSentAt: Date) {
+  return { email, codeLength: OTP_LENGTH, expiresInSeconds: OTP_TTL_MS / 1000, resendInSeconds: retryAfterSeconds(lastSentAt) };
+}
+
+/**
+ * Step 1 of sign-up: validates the email is free, stores a pending sign-up and emails a one-time code.
+ * No User or workspace exists until the code is verified.
+ */
+export async function startRegistration(name: string, rawEmail: string, password: string) {
+  const email = rawEmail.trim().toLowerCase();
+  if (await User.exists({ email })) throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists. Log in instead.');
+  const existing = await PendingRegistration.findOne({ email });
+  if (existing) {
+    const wait = retryAfterSeconds(existing.lastSentAt);
+    if (wait > 0) throw new AppError(429, 'OTP_COOLDOWN', `A code was just sent to this email. You can request a new one in ${wait} seconds.`, { retryAfterSeconds: wait });
+  }
+  const code = generateOtp();
+  const now = new Date();
+  await PendingRegistration.findOneAndUpdate(
+    { email },
+    {
+      email, name, passwordHash: await hashPassword(password), codeHash: otpHash(email, code), attempts: 0,
+      lastSentAt: now, codeExpiresAt: new Date(now.getTime() + OTP_TTL_MS), expiresAt: new Date(now.getTime() + PENDING_TTL_MS),
+    },
+    { upsert: true, setDefaultsOnInsert: true },
+  );
+  await deliverCode(email, signupCodeEmail({ name, email, code, minutes: OTP_TTL_MS / 60_000 }), () => PendingRegistration.deleteOne({ email }));
+  return pendingSummary(email, now);
+}
+
+/** Sends a sign-up code; if the mail server refuses it, undoes the send so the user can retry straight away. */
+async function deliverCode(email: string, message: Parameters<typeof sendEmail>[1], undo: () => Promise<unknown>) {
+  try {
+    await sendEmail(email, message);
+  } catch (err) {
+    logger.error({ err, to: email }, 'sign-up code email could not be sent');
+    await undo().catch(() => undefined);
+    throw new AppError(503, 'EMAIL_SEND_FAILED', 'We could not send the verification email right now. Please try again in a moment.');
+  }
+}
+
+/** Sends a fresh code for a pending sign-up (respecting the cooldown). The previous code stops working. */
+export async function resendRegistrationCode(rawEmail: string) {
+  const email = rawEmail.trim().toLowerCase();
+  const pending = await PendingRegistration.findOne({ email });
+  if (!pending) throw new AppError(404, 'REGISTRATION_NOT_FOUND', 'This sign-up has expired. Please register again.');
+  const wait = retryAfterSeconds(pending.lastSentAt);
+  if (wait > 0) throw new AppError(429, 'OTP_COOLDOWN', `Please wait ${wait} seconds before requesting a new code.`, { retryAfterSeconds: wait });
+  const code = generateOtp();
+  const now = new Date();
+  await PendingRegistration.updateOne(
+    { _id: pending._id },
+    { codeHash: otpHash(email, code), attempts: 0, lastSentAt: now, codeExpiresAt: new Date(now.getTime() + OTP_TTL_MS) },
+  );
+  await deliverCode(email, signupCodeEmail({ name: pending.name, email, code, minutes: OTP_TTL_MS / 60_000 }),
+    () => PendingRegistration.updateOne({ _id: pending._id }, { lastSentAt: new Date(0) }));
+  return pendingSummary(email, now);
+}
+
+/** Step 2 of sign-up: checks the code and, only then, creates the verified account and its workspace. */
+export async function completeRegistration(rawEmail: string, code: string) {
+  const email = rawEmail.trim().toLowerCase();
+  const pending = await PendingRegistration.findOne({ email }).select('+codeHash +passwordHash');
+  if (!pending) throw new AppError(404, 'REGISTRATION_NOT_FOUND', 'This sign-up has expired. Please register again.');
+  if (pending.attempts >= OTP_MAX_ATTEMPTS) {
+    throw new AppError(429, 'OTP_LOCKED', 'Too many incorrect codes. Request a new code to try again.');
+  }
+  if (pending.codeExpiresAt < new Date()) throw new AppError(400, 'OTP_EXPIRED', 'This code has expired. Request a new code.');
+  if (!safeEqual(otpHash(email, code), pending.codeHash)) {
+    const updated = await PendingRegistration.findOneAndUpdate({ _id: pending._id }, { $inc: { attempts: 1 } }, { new: true });
+    const left = Math.max(0, OTP_MAX_ATTEMPTS - (updated?.attempts ?? OTP_MAX_ATTEMPTS));
+    throw new AppError(400, 'OTP_INVALID', left > 0
+      ? `That code is incorrect. ${left} ${left === 1 ? 'attempt' : 'attempts'} left.`
+      : 'That code is incorrect. Request a new code to try again.', { attemptsLeft: left });
+  }
+  // Claim the pending sign-up atomically so the same code can only create one account.
+  const claimed = await PendingRegistration.findOneAndDelete({ _id: pending._id, codeHash: pending.codeHash }).select('+passwordHash');
+  if (!claimed) throw new AppError(400, 'OTP_INVALID', 'This code has already been used. Request a new code.');
+  if (await User.exists({ email })) throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists. Log in instead.');
+  const user = await User.create({ name: claimed.name, email, passwordHash: claimed.passwordHash, emailVerified: true });
   await createPersonalOrganization(user);
-  await sendVerificationEmail(user);
+  sendEmail(email, welcomeEmail({ name: user.name, email })).catch((err) => logger.warn({ err }, 'welcome email failed'));
   return user;
 }
 
@@ -134,7 +229,7 @@ async function issueToken(userId: unknown, type: 'verify_email' | 'reset_passwor
 
 export async function sendVerificationEmail(user: UserDoc) {
   const token = await issueToken(user._id, 'verify_email', 24 * 3600_000);
-  await sendEmail(user.email, 'Verify your CodeMind AI email', `Verify your email address: ${env.WEB_URL}/verify-email?token=${token}\n\nThe link expires in 24 hours.`);
+  await sendEmail(user.email, verifyLinkEmail({ name: user.name, email: user.email, url: `${env.WEB_URL}/verify-email?token=${token}` }));
 }
 
 export async function consumeToken(token: string, type: 'verify_email' | 'reset_password') {
@@ -150,5 +245,5 @@ export async function sendPasswordReset(email: string) {
   const user = await User.findOne({ email: email.toLowerCase(), deletedAt: null });
   if (!user) return; // do not reveal whether the account exists
   const token = await issueToken(user._id, 'reset_password', 3600_000);
-  await sendEmail(user.email, 'Reset your CodeMind AI password', `Reset your password: ${env.WEB_URL}/reset-password?token=${token}\n\nThe link expires in 1 hour. If you did not request this, ignore this email.`);
+  await sendEmail(user.email, resetPasswordEmail({ name: user.name, email: user.email, url: `${env.WEB_URL}/reset-password?token=${token}` }));
 }

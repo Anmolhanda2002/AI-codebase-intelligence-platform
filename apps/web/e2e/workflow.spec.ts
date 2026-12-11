@@ -24,6 +24,19 @@ function fixtureZip(): Promise<Buffer> {
   });
 }
 
+/** Without SMTP the API saves each email under apps/api/data/emails; read the latest sign-up code from there. */
+async function emailedCode(to: string): Promise<string> {
+  const file = path.resolve(__dirname, '../../api/data/emails', `latest-${to.replace(/[^a-z0-9]+/gi, '_')}.json`);
+  for (let i = 0; i < 40; i++) {
+    if (fs.existsSync(file)) {
+      const code = (JSON.parse(fs.readFileSync(file, 'utf8')) as { text: string }).text.match(/\b(\d{6})\b/)?.[1];
+      if (code) return code;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`no sign-up code was emailed to ${to}`);
+}
+
 const email = `e2e-${Date.now()}@example.com`;
 const password = 'E2eStrongPassw0rd';
 
@@ -43,11 +56,14 @@ test.describe.serial('CodeMind end-to-end workflow', () => {
     await page.goto('/register');
     await page.getByLabel('Full name').fill('E2E Tester');
     await page.getByLabel('Work email').fill(email);
-    await page.getByLabel('Password').fill('weak');
+    await page.getByLabel('Password', { exact: true }).fill('weak');
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByText('At least 10 characters')).toBeVisible();
-    await page.getByLabel('Password').fill(password);
+    await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Create account' }).click();
+    // No account exists yet: the emailed 6-digit code must be entered first.
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    await page.getByLabel('Digit 1 of 6').fill(await emailedCode(email));
     await expect(page).toHaveURL(/\/repositories/);
     await expect(page.getByRole('heading', { name: 'Repositories', exact: true })).toBeVisible();
   });
